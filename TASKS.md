@@ -1,18 +1,9 @@
-\# TASKS.md 
+# TASKS.md
 
+## Increment 1:
 
+### Tasques d'Execució:
 
-\## Increment 1:
+## Increment 2:
 
-
-
-\### Tasques d'Execució:
-
-
-
-
-\## Increment 2:
-
-
-
-\### Tasques d'Execució:
+### Tasques d'Execució:
