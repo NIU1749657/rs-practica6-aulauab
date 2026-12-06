@@ -69,6 +69,9 @@ sequenceDiagram
 - **RF-02 (Consulta de Sales i Reserves):** El sistema ha de permetre obtenir el llistat complet de sales ordenades per edifici i nom, així com consultar les reserves actives associades a una data concreta.
 - **RF-03 (Creació de Reserva):** Quan un estudiant introdueixi un NIU vàlid (no buit), una sala existent, una data (`YYYY-MM-DD`) i una franja horària (`10:00-12:00`, `12:00-14:00`, `16:00-18:00` o `18:00-20:00`), el sistema ha de registrar l'usuari si no existeix i desar la reserva amb estat `'Activa'`.
 - **RF-04 (Validació de Solapaments):** El sistema ha de rebutjar qualsevol intent de reserva si ja existeix una reserva amb estat `'Activa'` per a la mateixa `sala_id`, `data` i `franja_horaria`, llançant un error controlat sense duplicar el registre.
+- **RF-05 (Cancel·lació de Reserva):** El sistema ha de permetre cancel·lar una reserva activa a partir del seu identificador `reserva_id`, canviant el seu estat a `'Cancel·lada'` o eliminant-la perquè la franja torni a estar disponible.
+- **RF-06 (Interfície Web Principal):** En accedir a `GET /`, el sistema ha de mostrar una pàgina HTML/CSS en català amb el títol "AulaUAB - Reserva de Sales d'Estudi", el formulari "Nova Reserva" (camps NIU, selector de Sala, Data, selector de Franja Horària i botó "Reservar") i la taula d'estat de sales/reserves per a la data seleccionada.
+- **RF-07 (Accions Web de Reserva i Cancel·lació):** En enviar `POST /reservar`, el sistema ha de crear la reserva i mostrar un missatge verd de confirmació o un missatge vermell d'error si hi ha solapament; en enviar `POST /cancelar/<reserva_id>`, ha de cancel·lar la reserva i actualitzar la vista.
 
 ### Increment 2:
 (A completar per cada membre abans d'implementar la seva part)
@@ -91,6 +94,15 @@ Feature: Gestió de dades i creació de reserves sense solapaments (Iteració 1 
     Given la "Sala Estudi B1" ja té una reserva "Activa" el "2026-12-10" de "10:00-12:00"
     When l'estudiant amb NIU "1601709" intenta reservar la mateixa sala, data i franja
     Then el sistema rebutja la reserva i manté únicament la reserva original
+  Scenario: GS-04 Cancel·lació d'una reserva activa
+    Given existeix una reserva activa amb ID 1 per a la "Sala Estudi B1"
+    When l'estudiant prem "Cancel·lar" (POST /cancelar/1)
+    Then la reserva deixa d'estar activa i la sala torna a figurar com a "Disponible"
+
+  Scenario: GS-05 Visualització de la pàgina principal i creació via formulari web
+    Given l'aplicació web Flask està en execució
+    When l'estudiant envia el formulari POST /reservar amb NIU "1749657" i una sala lliure
+    Then la resposta mostra la pàgina principal amb la reserva confirmada i el botó "Cancel·lar"
 
 ### Increment 2:
 (A completar per cada membre abans d'implementar la seva part)
