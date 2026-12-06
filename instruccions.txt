@@ -1,3 +1,5 @@
+Equip SSD_422_4: Ali Saad (1749657) i Suleman Haider (1601709)
+
 Comanda per executar l'aplicacio des de terminal:
 flask --app src/app run --host=0.0.0.0 --port=5000
 
