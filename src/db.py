@@ -120,3 +120,71 @@ def obtenir_reserves_per_data(data, db_path=None):
         return [dict(row) for row in cur.fetchall()]
     finally:
         conn.close()
+
+
+FRANGES_VALIDES = {"10:00-12:00", "12:00-14:00", "16:00-18:00", "18:00-20:00"}
+
+
+def _validar_data(data):
+    if not isinstance(data, str) or len(data) != 10:
+        raise ValueError("La data ha de tenir format YYYY-MM-DD.")
+    parts = data.split("-")
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        raise ValueError("La data ha de tenir format YYYY-MM-DD.")
+    any_, mes, dia = (int(p) for p in parts)
+    if not (1 <= mes <= 12 and 1 <= dia <= 31 and any_ >= 2000):
+        raise ValueError("La data ha de tenir format YYYY-MM-DD.")
+
+
+def crear_reserva(niu, sala_id, data, franja_horaria, db_path=None):
+    init_db(db_path)
+    niu = (niu or "").strip()
+    if not niu:
+        raise ValueError("El NIU és obligatori.")
+    _validar_data(data)
+    if franja_horaria not in FRANGES_VALIDES:
+        raise ValueError("La franja horària no és vàlida.")
+
+    conn = get_connection(db_path)
+    try:
+        cur = conn.cursor()
+        sala = cur.execute("SELECT id FROM sala WHERE id = ?", (sala_id,)).fetchone()
+        if not sala:
+            raise ValueError("La sala no existeix.")
+
+        usuari = cur.execute("SELECT niu FROM usuari WHERE niu = ?", (niu,)).fetchone()
+        if not usuari:
+            cur.execute(
+                "INSERT INTO usuari (niu, nom, email) VALUES (?, ?, ?)",
+                (niu, f"Usuari {niu}", f"{niu}@uab.cat"),
+            )
+
+        solapament = cur.execute(
+            """
+            SELECT id FROM reserva
+            WHERE sala_id = ? AND data = ? AND franja_horaria = ? AND estat = 'Activa'
+            """,
+            (sala_id, data, franja_horaria),
+        ).fetchone()
+        if solapament:
+            raise ValueError("La sala ja està reservada en aquesta franja horària.")
+
+        cur.execute(
+            """
+            INSERT INTO reserva (usuari_niu, sala_id, data, franja_horaria, estat)
+            VALUES (?, ?, ?, ?, 'Activa')
+            """,
+            (niu, sala_id, data, franja_horaria),
+        )
+        conn.commit()
+        reserva_id = cur.lastrowid
+        row = cur.execute(
+            """
+            SELECT id, usuari_niu, sala_id, data, franja_horaria, estat
+            FROM reserva WHERE id = ?
+            """,
+            (reserva_id,),
+        ).fetchone()
+        return dict(row)
+    finally:
+        conn.close()
