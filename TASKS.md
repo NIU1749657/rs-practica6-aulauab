@@ -6,6 +6,8 @@
 - [x] **T1.3 (RF-03, RF-04):** Implementar a `src/db.py` la funció `crear_reserva(niu, sala_id, data, franja_horaria)` amb registre automàtic d'usuari i bloqueig de solapaments.
 - [x] **T1.4 (GS-01..GS-03):** Crear `tests/test_iter1_ali.py` validant inicialització, creació de reserva i bloqueig de solapaments amb `pytest`.
 - [x] **T1.5 (RF-05):** Implementar a `src/db.py` la funció `cancelar_reserva(reserva_id)` i afegir tests a `tests/test_iter1_web_ali.py`.
+- [ ] **T1.6 (RF-06, RF-07):** Crear `src/app.py`, `src/templates/index.html` i `src/static/style.css` amb les rutes `GET /`, `POST /reservar` i `POST /cancelar/<reserva_id>` i missatges flash en català.
+- [ ] **T1.7 (GS-04, GS-05):** Crear `tests/test_iter1_web_ali.py` validant cancel·lació i rutes Flask amb `pytest`.
 
 ### Tasques d'Execució:
 
