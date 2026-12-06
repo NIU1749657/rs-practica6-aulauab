@@ -275,3 +275,83 @@ def obtenir_estadistiques(data, db_path=None):
         }
     finally:
         conn.close()
+
+
+def obtenir_historial_usuari(niu, db_path=None):
+    init_db(db_path)
+    niu = (niu or "").strip()
+    if not niu:
+        return []
+    conn = get_connection(db_path)
+    try:
+        cur = conn.execute(
+            """
+            SELECT r.id, r.usuari_niu, r.sala_id, s.nom AS sala_nom,
+                   r.data, r.franja_horaria, r.estat
+            FROM reserva r
+            JOIN sala s ON s.id = r.sala_id
+            WHERE r.usuari_niu = ?
+            ORDER BY r.data DESC, r.franja_horaria DESC, r.id DESC
+            """,
+            (niu,),
+        )
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def editar_reserva(reserva_id, nova_sala_id, nova_data, nova_franja, db_path=None):
+    init_db(db_path)
+    _validar_data(nova_data)
+    if nova_franja not in FRANGES_VALIDES:
+        raise ValueError("La franja horària no és vàlida.")
+    try:
+        nova_sala_id = int(nova_sala_id)
+    except (TypeError, ValueError):
+        raise ValueError("La sala no existeix.")
+
+    conn = get_connection(db_path)
+    try:
+        cur = conn.cursor()
+        reserva = cur.execute(
+            "SELECT id, usuari_niu, sala_id, data, franja_horaria, estat FROM reserva WHERE id = ?",
+            (reserva_id,),
+        ).fetchone()
+        if not reserva:
+            raise ValueError("La reserva no existeix.")
+        if reserva["estat"] != "Activa":
+            raise ValueError("Només es poden modificar reserves actives.")
+
+        sala = cur.execute("SELECT id FROM sala WHERE id = ?", (nova_sala_id,)).fetchone()
+        if not sala:
+            raise ValueError("La sala no existeix.")
+
+        solapament = cur.execute(
+            """
+            SELECT id FROM reserva
+            WHERE sala_id = ? AND data = ? AND franja_horaria = ? AND estat = 'Activa' AND id != ?
+            """,
+            (nova_sala_id, nova_data, nova_franja, reserva_id),
+        ).fetchone()
+        if solapament:
+            raise ValueError("La sala ja està reservada en aquesta franja horària.")
+
+        cur.execute(
+            """
+            UPDATE reserva
+            SET sala_id = ?, data = ?, franja_horaria = ?
+            WHERE id = ?
+            """,
+            (nova_sala_id, nova_data, nova_franja, reserva_id),
+        )
+        conn.commit()
+        fila = cur.execute(
+            """
+            SELECT id, usuari_niu, sala_id, data, franja_horaria, estat
+            FROM reserva WHERE id = ?
+            """,
+            (reserva_id,),
+        ).fetchone()
+        return dict(fila)
+    finally:
+        conn.close()

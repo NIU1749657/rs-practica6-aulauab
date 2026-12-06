@@ -145,6 +145,83 @@
         </table>
       </div>
     </section>
+
+    <section class="card">
+      <h2>Historial de reserves per NIU</h2>
+      <form class="historial-form" method="get" action="{{ url_for('index') }}">
+        <input type="hidden" name="data" value="{{ data_seleccionada }}">
+        <input type="hidden" name="edifici" value="{{ edifici_seleccionat }}">
+        <input type="hidden" name="capacitat" value="{{ capacitat_seleccionada }}">
+        <label>
+          NIU
+          <input type="text" name="niu_historial" value="{{ niu_historial }}" placeholder="Introdueix el NIU a consultar">
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn secondary">Consultar historial</button>
+        </div>
+      </form>
+
+      {% if niu_historial %}
+        <div class="table-wrap historial-table">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Sala</th>
+                <th>Data</th>
+                <th>Franja horària</th>
+                <th>Estat</th>
+                <th>Accions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in historial %}
+                <tr>
+                  <td>{{ r.id }}</td>
+                  <td>{{ r.sala_nom }}</td>
+                  <td>{{ r.data }}</td>
+                  <td>{{ r.franja_horaria }}</td>
+                  <td>{{ r.estat }}</td>
+                  <td>
+                    {% if r.estat == 'Activa' %}
+                      <details class="edit-box">
+                        <summary>Modificar</summary>
+                        <form method="post" action="{{ url_for('editar', reserva_id=r.id) }}" class="edit-form">
+                          <input type="hidden" name="data_original" value="{{ data_seleccionada }}">
+                          <input type="hidden" name="niu_historial" value="{{ niu_historial }}">
+                          <label>Sala
+                            <select name="sala_id">
+                              {% for sala in sales_totes %}
+                                <option value="{{ sala.id }}" {% if sala.id == r.sala_id %}selected{% endif %}>{{ sala.nom }}</option>
+                              {% endfor %}
+                            </select>
+                          </label>
+                          <label>Data
+                            <input type="date" name="data" value="{{ r.data }}" required>
+                          </label>
+                          <label>Franja
+                            <select name="franja_horaria">
+                              {% for franja in franges %}
+                                <option value="{{ franja }}" {% if franja == r.franja_horaria %}selected{% endif %}>{{ franja }}</option>
+                              {% endfor %}
+                            </select>
+                          </label>
+                          <button type="submit" class="btn secondary">Desar canvis</button>
+                        </form>
+                      </details>
+                    {% else %}
+                      <span class="muted">-</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="6" class="muted">No hi ha reserves per a aquest NIU.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
   </main>
 </body>
 </html>

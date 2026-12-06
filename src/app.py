@@ -24,6 +24,7 @@ def create_app(db_path=None):
         data_seleccionada = request.args.get("data", "").strip() or date.today().isoformat()
         edifici = request.args.get("edifici", "Tots").strip() or "Tots"
         capacitat = request.args.get("capacitat", "").strip()
+        niu_historial = request.args.get("niu_historial", "").strip()
         try:
             estadistiques = db.obtenir_estadistiques(data_seleccionada, _db_path())
         except ValueError:
@@ -40,6 +41,7 @@ def create_app(db_path=None):
         reserves_map = {}
         for r in reserves:
             reserves_map.setdefault(r["sala_id"], {})[r["franja_horaria"]] = r
+        historial = db.obtenir_historial_usuari(niu_historial, _db_path()) if niu_historial else []
         return render_template(
             "index.html",
             titol="AulaUAB - Reserva de Sales d'Estudi",
@@ -52,6 +54,8 @@ def create_app(db_path=None):
             edifici_seleccionat=edifici,
             capacitat_seleccionada=capacitat,
             estadistiques=estadistiques,
+            niu_historial=niu_historial,
+            historial=historial,
         )
 
     @app.post("/reservar")
@@ -86,6 +90,26 @@ def create_app(db_path=None):
         except Exception:
             flash("No s'ha pogut cancel·lar la reserva.", "error")
         return redirect(url_for("index", data=data_reserva))
+
+    @app.post("/editar/<int:reserva_id>")
+    def editar(reserva_id):
+        data_reserva = request.form.get("data_original", "").strip() or request.form.get("data", "").strip() or date.today().isoformat()
+        nova_sala_id = request.form.get("sala_id", "").strip()
+        nova_data = request.form.get("data", "").strip()
+        nova_franja = request.form.get("franja_horaria", "").strip()
+        niu_historial = request.form.get("niu_historial", "").strip()
+        try:
+            db.editar_reserva(reserva_id, nova_sala_id, nova_data, nova_franja, db_path=_db_path())
+            flash("Reserva modificada correctament.", "success")
+            data_reserva = nova_data or data_reserva
+        except ValueError as exc:
+            flash(str(exc), "error")
+        except Exception:
+            flash("No s'ha pogut modificar la reserva.", "error")
+        params = {"data": data_reserva}
+        if niu_historial:
+            params["niu_historial"] = niu_historial
+        return redirect(url_for("index", **params))
 
     return app
 

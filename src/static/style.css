@@ -55,7 +55,12 @@ input:focus, select:focus, button:focus { outline: 2px solid #b9d9d3; outline-of
 .filter-actions { gap: 8px; flex-wrap: wrap; }
 .link-btn { text-decoration: none; display: inline-block; background: #f3f6f5; color: var(--ink); border: 1px solid #d7e2de; }
 .link-btn:hover { background: #e9efed; }
-@media (max-width: 900px) { .filter-form { grid-template-columns: 1fr 1fr; } .filter-actions { grid-column: span 2; } }
+.historial-form { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; margin-bottom: 12px; }
+.historial-table { margin-top: 8px; }
+.edit-box summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.edit-form { margin-top: 8px; display: grid; gap: 8px; min-width: 220px; padding: 8px; background: #f8fbfa; border: 1px solid var(--line); border-radius: 6px; }
+.edit-form label { font-size: 0.85rem; }
+@media (max-width: 900px) { .filter-form { grid-template-columns: 1fr 1fr; } .filter-actions { grid-column: span 2; } .historial-form { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .filter-form { grid-template-columns: 1fr; } .filter-actions { grid-column: auto; } }
 table { width: 100%; border-collapse: collapse; min-width: 900px; }
 th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
