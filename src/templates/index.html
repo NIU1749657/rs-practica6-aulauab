@@ -12,8 +12,15 @@
       <div>
         <p class="eyebrow">Gestió d'espais d'estudi</p>
         <h1>{{ titol }}</h1>
+        <div class="stats-bar">
+          <span class="stat-pill"><strong>{{ estadistiques.total_sales }}</strong> Sales</span>
+          <span class="stat-pill"><strong>{{ estadistiques.reserves_avui }}</strong> Reserves Avui</span>
+          <span class="stat-pill"><strong>Ocupació: {{ estadistiques.ocupacio }}%</strong></span>
+        </div>
       </div>
       <form class="date-filter" method="get" action="{{ url_for('index') }}">
+        <input type="hidden" name="edifici" value="{{ edifici_seleccionat }}">
+        <input type="hidden" name="capacitat" value="{{ capacitat_seleccionada }}">
         <label for="data-filtre">Data a consultar</label>
         <div class="date-filter-row">
           <input id="data-filtre" type="date" name="data" value="{{ data_seleccionada }}" required>
@@ -33,6 +40,29 @@
     {% endwith %}
 
     <section class="card">
+      <h2>Filtrar Sales</h2>
+      <form class="filter-form" method="get" action="{{ url_for('index') }}">
+        <input type="hidden" name="data" value="{{ data_seleccionada }}">
+        <label>
+          Edifici
+          <select name="edifici">
+            {% for edifici in edificis %}
+              <option value="{{ edifici }}" {% if edifici == edifici_seleccionat %}selected{% endif %}>{{ edifici }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Capacitat mínima
+          <input type="number" name="capacitat" min="1" value="{{ capacitat_seleccionada }}" placeholder="Ex: 6">
+        </label>
+        <div class="form-actions filter-actions">
+          <button type="submit" class="btn secondary">Filtrar</button>
+          <a class="btn link-btn" href="{{ url_for('index', data=data_seleccionada) }}">Netejar filtres</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
       <h2>Nova Reserva</h2>
       <form class="reserva-form" method="post" action="{{ url_for('reservar') }}">
         <label>
@@ -43,7 +73,7 @@
           Sala
           <select name="sala_id" required>
             <option value="">Selecciona una sala</option>
-            {% for sala in sales %}
+            {% for sala in sales_totes %}
               <option value="{{ sala.id }}">{{ sala.nom }} ({{ sala.edifici }}, {{ sala.capacitat }} places)</option>
             {% endfor %}
           </select>

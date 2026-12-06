@@ -22,7 +22,20 @@ def create_app(db_path=None):
     @app.route("/")
     def index():
         data_seleccionada = request.args.get("data", "").strip() or date.today().isoformat()
-        sales = db.obtenir_sales(_db_path())
+        edifici = request.args.get("edifici", "Tots").strip() or "Tots"
+        capacitat = request.args.get("capacitat", "").strip()
+        try:
+            estadistiques = db.obtenir_estadistiques(data_seleccionada, _db_path())
+        except ValueError:
+            data_seleccionada = date.today().isoformat()
+            estadistiques = db.obtenir_estadistiques(data_seleccionada, _db_path())
+        sales_totes = db.obtenir_sales(_db_path())
+        edificis = ["Tots"] + sorted({s["edifici"] for s in sales_totes})
+        try:
+            sales = db.filtrar_sales(edifici, capacitat, _db_path())
+        except ValueError as exc:
+            flash(str(exc), "error")
+            sales = sales_totes
         reserves = db.obtenir_reserves_per_data(data_seleccionada, _db_path())
         reserves_map = {}
         for r in reserves:
@@ -31,9 +44,14 @@ def create_app(db_path=None):
             "index.html",
             titol="AulaUAB - Reserva de Sales d'Estudi",
             sales=sales,
+            sales_totes=sales_totes,
             reserves_map=reserves_map,
             franges=FRANGES_HORARIES,
             data_seleccionada=data_seleccionada,
+            edificis=edificis,
+            edifici_seleccionat=edifici,
+            capacitat_seleccionada=capacitat,
+            estadistiques=estadistiques,
         )
 
     @app.post("/reservar")

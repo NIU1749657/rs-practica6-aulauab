@@ -213,3 +213,65 @@ def cancelar_reserva(reserva_id, db_path=None):
         return dict(fila)
     finally:
         conn.close()
+
+
+def filtrar_sales(edifici=None, capacitat_minima=None, db_path=None):
+    init_db(db_path)
+    condicions = []
+    params = []
+
+    if edifici and edifici != "Tots":
+        condicions.append("edifici = ?")
+        params.append(edifici)
+
+    if capacitat_minima not in (None, ""):
+        try:
+            capacitat_minima = int(capacitat_minima)
+        except (TypeError, ValueError):
+            raise ValueError("La capacitat mínima ha de ser un enter positiu.")
+        if capacitat_minima < 1:
+            raise ValueError("La capacitat mínima ha de ser un enter positiu.")
+        condicions.append("capacitat >= ?")
+        params.append(capacitat_minima)
+
+    where = f"WHERE {' AND '.join(condicions)}" if condicions else ""
+    query = f"""
+        SELECT id, nom, edifici, capacitat, equipament
+        FROM sala
+        {where}
+        ORDER BY edifici, nom
+    """
+
+    conn = get_connection(db_path)
+    try:
+        cur = conn.execute(query, params)
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def obtenir_estadistiques(data, db_path=None):
+    init_db(db_path)
+    _validar_data(data)
+    conn = get_connection(db_path)
+    try:
+        total_sales = conn.execute("SELECT COUNT(*) AS total FROM sala").fetchone()["total"]
+        reserves_avui = conn.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM reserva
+            WHERE data = ? AND estat = 'Activa'
+            """,
+            (data,),
+        ).fetchone()["total"]
+        total_franges = total_sales * len(FRANGES_VALIDES)
+        ocupacio = 0
+        if total_franges > 0:
+            ocupacio = round((reserves_avui / total_franges) * 100)
+        return {
+            "total_sales": total_sales,
+            "reserves_avui": reserves_avui,
+            "ocupacio": ocupacio,
+        }
+    finally:
+        conn.close()
