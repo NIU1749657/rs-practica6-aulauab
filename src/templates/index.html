@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titol }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Gestió d'espais d'estudi</p>
+        <h1>{{ titol }}</h1>
+      </div>
+      <form class="date-filter" method="get" action="{{ url_for('index') }}">
+        <label for="data-filtre">Data a consultar</label>
+        <div class="date-filter-row">
+          <input id="data-filtre" type="date" name="data" value="{{ data_seleccionada }}" required>
+          <button type="submit" class="btn secondary">Consultar</button>
+        </div>
+      </form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="messages" aria-live="polite">
+          {% for category, message in messages %}
+            <p class="alert {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <h2>Nova Reserva</h2>
+      <form class="reserva-form" method="post" action="{{ url_for('reservar') }}">
+        <label>
+          NIU
+          <input type="text" name="niu" placeholder="Introdueix el teu NIU" required>
+        </label>
+        <label>
+          Sala
+          <select name="sala_id" required>
+            <option value="">Selecciona una sala</option>
+            {% for sala in sales %}
+              <option value="{{ sala.id }}">{{ sala.nom }} ({{ sala.edifici }}, {{ sala.capacitat }} places)</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Data
+          <input type="date" name="data" value="{{ data_seleccionada }}" required>
+        </label>
+        <label>
+          Franja horària
+          <select name="franja_horaria" required>
+            <option value="">Selecciona una franja</option>
+            {% for franja in franges %}
+              <option value="{{ franja }}">{{ franja }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Reservar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Estat de sales i reserves</h2>
+        <p class="muted">Data seleccionada: <strong>{{ data_seleccionada }}</strong></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sala</th>
+              <th>Edifici</th>
+              <th>Capacitat</th>
+              <th>Equipament</th>
+              {% for franja in franges %}
+                <th>{{ franja }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for sala in sales %}
+              <tr>
+                <td>{{ sala.nom }}</td>
+                <td>{{ sala.edifici }}</td>
+                <td>{{ sala.capacitat }}</td>
+                <td>{{ sala.equipament }}</td>
+                {% for franja in franges %}
+                  {% set reserva = reserves_map.get(sala.id, {}).get(franja) %}
+                  <td>
+                    {% if reserva %}
+                      <div class="slot ocupada">
+                        <span class="badge ocupada">Ocupada</span>
+                        <span class="niu">NIU: {{ reserva.usuari_niu }}</span>
+                        <form method="post" action="{{ url_for('cancelar', reserva_id=reserva.id) }}">
+                          <input type="hidden" name="data" value="{{ data_seleccionada }}">
+                          <button type="submit" class="btn danger">Cancel·lar</button>
+                        </form>
+                      </div>
+                    {% else %}
+                      <span class="badge lliure">Disponible</span>
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
