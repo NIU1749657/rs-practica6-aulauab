@@ -64,15 +64,33 @@ sequenceDiagram
         App-->>Web: Actualitza llistat i mostra confirmació
     end
 ## 4. Requisits
-Increment 1:
-(A completar per cada membre abans d'implementar la seva part)
+### Increment 1:
+- **RF-01 (Inicialització BD):** El sistema ha de crear automàticament una base de dades SQLite (`data/aulauab.db`) amb les taules `usuari` (`niu`, `nom`, `email`), `sala` (`id`, `nom`, `edifici`, `capacitat`, `equipament`) i `reserva` (`id`, `usuari_niu`, `sala_id`, `data`, `franja_horaria`, `estat`), poblant inicialment 6 sales d'estudi de diversos edificis si la taula està buida.
+- **RF-02 (Consulta de Sales i Reserves):** El sistema ha de permetre obtenir el llistat complet de sales ordenades per edifici i nom, així com consultar les reserves actives associades a una data concreta.
+- **RF-03 (Creació de Reserva):** Quan un estudiant introdueixi un NIU vàlid (no buit), una sala existent, una data (`YYYY-MM-DD`) i una franja horària (`10:00-12:00`, `12:00-14:00`, `16:00-18:00` o `18:00-20:00`), el sistema ha de registrar l'usuari si no existeix i desar la reserva amb estat `'Activa'`.
+- **RF-04 (Validació de Solapaments):** El sistema ha de rebutjar qualsevol intent de reserva si ja existeix una reserva amb estat `'Activa'` per a la mateixa `sala_id`, `data` i `franja_horaria`, llançant un error controlat sense duplicar el registre.
 
-Increment 2:
+### Increment 2:
 (A completar per cada membre abans d'implementar la seva part)
 
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
-Increment 1:
-(A completar per cada membre abans d'implementar la seva part)
+### Increment 1:
+Feature: Gestió de dades i creació de reserves sense solapaments (Iteració 1 - Part A)
 
-Increment 2:
+  Scenario: GS-01 Inicialització de la base de dades amb catàleg de sales
+    Given la base de dades SQLite s'inicialitza per primera vegada
+    When es consulta el catàleg de sales disponibles
+    Then el sistema retorna 6 sales d'estudi amb nom, edifici, capacitat i equipament
+
+  Scenario: GS-02 Creació correcta d'una reserva en franja lliure
+    Given existeix la "Sala Estudi B1" i està lliure el "2026-12-10" a la franja "10:00-12:00"
+    When l'estudiant amb NIU "1749657" crea una reserva per a aquesta sala, data i franja
+    Then la reserva es desa a la base de dades amb estat "Activa"
+
+  Scenario: GS-03 Bloqueig de reserva per solapament horari
+    Given la "Sala Estudi B1" ja té una reserva "Activa" el "2026-12-10" de "10:00-12:00"
+    When l'estudiant amb NIU "1601709" intenta reservar la mateixa sala, data i franja
+    Then el sistema rebutja la reserva i manté únicament la reserva original
+
+### Increment 2:
 (A completar per cada membre abans d'implementar la seva part)

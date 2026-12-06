@@ -1,6 +1,10 @@
 # TASKS.md
 
 ## Increment 1:
+- [ ] **T1.1 (RF-01):** Crear `src/db.py` amb la connexió a SQLite (`data/aulauab.db`), creació de taules (`usuari`, `sala`, `reserva`) i inserció de 6 sales inicials.
+- [ ] **T1.2 (RF-02):** Implementar a `src/db.py` les funcions `obtenir_sales()` i `obtenir_reserves_per_data(data)`.
+- [ ] **T1.3 (RF-03, RF-04):** Implementar a `src/db.py` la funció `crear_reserva(niu, sala_id, data, franja_horaria)` amb registre automàtic d'usuari i bloqueig de solapaments.
+- [ ] **T1.4 (GS-01..GS-03):** Crear `tests/test_iter1_ali.py` validant inicialització, creació de reserva i bloqueig de solapaments amb `pytest`.
 
 ### Tasques d'Execució:
 
