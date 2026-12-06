@@ -46,6 +46,7 @@ classDiagram
     Usuari "1" --> "0..*" Reserva : realitza
     Sala "1" --> "0..*" Reserva : te_assignada
 ```
+```mermaid
 sequenceDiagram
     actor Estudiant
     participant Web as Interfície Web
@@ -63,6 +64,8 @@ sequenceDiagram
         DB-->>App: Reserva confirmada
         App-->>Web: Actualitza llistat i mostra confirmació
     end
+```
+
 ## 4. Requisits
 ### Increment 1:
 - **RF-01 (Inicialització BD):** El sistema ha de crear automàticament una base de dades SQLite (`data/aulauab.db`) amb les taules `usuari` (`niu`, `nom`, `email`), `sala` (`id`, `nom`, `edifici`, `capacitat`, `equipament`) i `reserva` (`id`, `usuari_niu`, `sala_id`, `data`, `franja_horaria`, `estat`), poblant inicialment 6 sales d'estudi de diversos edificis si la taula està buida.
