@@ -74,7 +74,13 @@ sequenceDiagram
 - **RF-07 (Accions Web de Reserva i Cancel·lació):** En enviar `POST /reservar`, el sistema ha de crear la reserva i mostrar un missatge verd de confirmació o un missatge vermell d'error si hi ha solapament; en enviar `POST /cancelar/<reserva_id>`, ha de cancel·lar la reserva i actualitzar la vista.
 
 ### Increment 2:
-(A completar per cada membre abans d'implementar la seva part)
+- **RF-08 (Filtres de Cerca de Sales):** El sistema ha de permetre filtrar el llistat de sales per edifici (o "Tots") i per capacitat_minima (enter >= 1) mitjançant parametres de consulta a la vista principal (GET /?edifici=...&capacitat=...&data=...).
+- **RF-09 (Calcul d'Estadistiques d'Ocupacio):** El sistema ha de calcular dinamicament per a la data seleccionada el nombre total de sales disponibles al cataleg, el total de reserves actives d'aquell dia i el percentatge d'ocupacio respecte al total de franges diaries (4 franges per sala).
+- **RF-10 (Panell Superior Estadistic):** La interficie web ha de mostrar a la capçalera tres indicadors actualitzats en temps real: X Sales, Y Reserves Avui i Ocupacio: Z%.
+- **RF-11 (Historial de Reserves per NIU):** El sistema ha de permetre cercar i visualitzar totes les reserves (actives i cancel·lades) associades a un niu d'estudiant concret mitjançant el parametre GET /?niu_historial=....
+- **RF-12 (Modificacio de Reserva Existent):** El sistema ha de permetre editar la sala_id, la data o la franja_horaria d'una reserva activa mitjançant POST /editar/<reserva_id>.
+- **RF-13 (Validacio en Edicio):** Abans de desar la modificacio d'una reserva, el sistema ha de verificar que la nova combinacio de sala, data i franja no estigui ocupada per una altra reserva activa diferent de la que s'esta editant.
+
 
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
 ### Increment 1:
@@ -105,4 +111,25 @@ Feature: Gestió de dades i creació de reserves sense solapaments (Iteració 1 
     Then la resposta mostra la pàgina principal amb la reserva confirmada i el botó "Cancel·lar"
 
 ### Increment 2:
-(A completar per cada membre abans d'implementar la seva part)
+Feature: Filtres de cerca, panell estadistic, historial i edicio (Iteracio 2)
+
+  Scenario: GS-06 Filtrat de sales per edifici i capacitat minima
+    Given el cataleg conte sales als edificis "Enginyeria", "Biblioteca" i "Ciencies"
+    When l'estudiant filtra per edifici "Enginyeria" i capacitat minima 6
+    Then la taula mostra unicament les sales d'Enginyeria amb capacitat igual o superior a 6
+
+  Scenario: GS-07 Actualitzacio del panell estadistic d'ocupacio
+    Given hi ha 6 sales al sistema (24 franges diaries) i 6 reserves actives per al "2026-12-10"
+    When es carrega la pagina principal per a aquesta data
+    Then la barra superior mostra "6 Sales", "6 Reserves Avui" i "Ocupacio: 25%"
+
+  Scenario: GS-08 Consulta d'historial de reserves per NIU
+    Given l'estudiant "1749657" ha realitzat dues reserves al sistema
+    When consulta el seu historial introduint el NIU "1749657"
+    Then es llisten les seves reserves amb sala, data, franja horaria i estat
+
+  Scenario: GS-09 Modificacio valida d'una reserva existent
+    Given existeix una reserva activa amb ID 1 per a "10:00-12:00" i la franja "12:00-14:00" es lliure
+    When l'estudiant modifica la reserva 1 a la franja "12:00-14:00"
+    Then la reserva s'actualitza correctament sense duplicar registres
+

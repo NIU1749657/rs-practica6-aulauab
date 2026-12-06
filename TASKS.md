@@ -15,3 +15,9 @@
 ## Increment 2:
 
 ### Tasques d'Execució:
+- [x] **T2.1 (RF-08):** Afegir a src/db.py la funcio filtrar_sales(edifici, capacitat_minima) i integrar el bloc "Filtrar Sales" a src/app.py i src/templates/index.html.
+- [x] **T2.2 (RF-09, RF-10):** Implementar obtenir_estadistiques(data) a src/db.py i mostrar els 3 indicadors a la capçalera de src/templates/index.html.
+- [x] **T2.3 (GS-06, GS-07):** Afegir proves de filtres i estadistiques a tests/test_iter2_suleman.py validades amb pytest.
+- [x] **T2.4 (RF-11):** Implementar obtenir_historial_usuari(niu) a src/db.py i la seccio de consulta d'historial per NIU a src/app.py i src/templates/index.html.
+- [x] **T2.5 (RF-12, RF-13):** Implementar editar_reserva(reserva_id, nova_sala_id, nova_data, nova_franja) validant solapaments i la ruta POST /editar/<reserva_id>.
+- [x] **T2.6 (GS-08, GS-09):** Afegir proves d'historial i edicio a tests/test_iter2_suleman.py validades amb pytest.
