@@ -188,3 +188,28 @@ def crear_reserva(niu, sala_id, data, franja_horaria, db_path=None):
         return dict(row)
     finally:
         conn.close()
+
+
+def cancelar_reserva(reserva_id, db_path=None):
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        cur = conn.cursor()
+        reserva = cur.execute(
+            "SELECT id, usuari_niu, sala_id, data, franja_horaria, estat FROM reserva WHERE id = ?",
+            (reserva_id,),
+        ).fetchone()
+        if not reserva:
+            raise ValueError("La reserva no existeix.")
+        if reserva["estat"] != "Activa":
+            raise ValueError("La reserva no està activa.")
+
+        cur.execute("UPDATE reserva SET estat = 'Cancel·lada' WHERE id = ?", (reserva_id,))
+        conn.commit()
+        fila = cur.execute(
+            "SELECT id, usuari_niu, sala_id, data, franja_horaria, estat FROM reserva WHERE id = ?",
+            (reserva_id,),
+        ).fetchone()
+        return dict(fila)
+    finally:
+        conn.close()

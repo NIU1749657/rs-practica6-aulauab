@@ -5,6 +5,7 @@
 - [x] **T1.2 (RF-02):** Implementar a `src/db.py` les funcions `obtenir_sales()` i `obtenir_reserves_per_data(data)`.
 - [x] **T1.3 (RF-03, RF-04):** Implementar a `src/db.py` la funció `crear_reserva(niu, sala_id, data, franja_horaria)` amb registre automàtic d'usuari i bloqueig de solapaments.
 - [x] **T1.4 (GS-01..GS-03):** Crear `tests/test_iter1_ali.py` validant inicialització, creació de reserva i bloqueig de solapaments amb `pytest`.
+- [x] **T1.5 (RF-05):** Implementar a `src/db.py` la funció `cancelar_reserva(reserva_id)` i afegir tests a `tests/test_iter1_web_ali.py`.
 
 ### Tasques d'Execució:
 
