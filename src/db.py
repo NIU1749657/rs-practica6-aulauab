@@ -1,0 +1,122 @@
+import os
+import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = BASE_DIR / "data" / "aulauab.db"
+
+
+def get_db_path(db_path=None):
+    if db_path:
+        return Path(db_path)
+    env_path = os.environ.get("AULAUAB_DB_PATH")
+    if env_path:
+        return Path(env_path)
+    return DEFAULT_DB_PATH
+
+
+def get_connection(db_path=None):
+    path = get_db_path(db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_db(db_path=None):
+    conn = get_connection(db_path)
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS usuari (
+                niu TEXT PRIMARY KEY,
+                nom TEXT,
+                email TEXT
+            )
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS sala (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nom TEXT NOT NULL,
+                edifici TEXT NOT NULL,
+                capacitat INTEGER NOT NULL,
+                equipament TEXT
+            )
+            """
+        )
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS reserva (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                usuari_niu TEXT NOT NULL,
+                sala_id INTEGER NOT NULL,
+                data TEXT NOT NULL,
+                franja_horaria TEXT NOT NULL,
+                estat TEXT NOT NULL,
+                FOREIGN KEY (usuari_niu) REFERENCES usuari(niu),
+                FOREIGN KEY (sala_id) REFERENCES sala(id)
+            )
+            """
+        )
+
+        cur.execute("SELECT COUNT(*) AS total FROM sala")
+        total = cur.fetchone()["total"]
+        if total == 0:
+            sales = [
+                ("Sala Estudi B1", "Biblioteca Central", 4, "Pissarra, Endoll"),
+                ("Sala Estudi B2", "Biblioteca Central", 6, "Pissarra, Pantalla"),
+                ("Sala Reunions E1", "Enginyeria", 8, "Projector, Videoconferència"),
+                ("Sala Estudi E2", "Enginyeria", 4, "Pissarra"),
+                ("Sala Treball C1", "Ciències", 6, "Pantalla, Endoll"),
+                ("Sala Silenci L1", "Lletres", 2, "Endoll"),
+            ]
+            cur.executemany(
+                """
+                INSERT INTO sala (nom, edifici, capacitat, equipament)
+                VALUES (?, ?, ?, ?)
+                """,
+                sales,
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def obtenir_sales(db_path=None):
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        cur = conn.execute(
+            """
+            SELECT id, nom, edifici, capacitat, equipament
+            FROM sala
+            ORDER BY edifici, nom
+            """
+        )
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def obtenir_reserves_per_data(data, db_path=None):
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        cur = conn.execute(
+            """
+            SELECT r.id, r.usuari_niu, r.sala_id, s.nom AS sala_nom,
+                   r.data, r.franja_horaria, r.estat
+            FROM reserva r
+            JOIN sala s ON s.id = r.sala_id
+            WHERE r.data = ? AND r.estat = 'Activa'
+            ORDER BY r.franja_horaria, s.nom
+            """,
+            (data,),
+        )
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.close()
