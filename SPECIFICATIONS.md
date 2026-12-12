@@ -103,6 +103,7 @@ Feature: Gestió de dades i creació de reserves sense solapaments (Iteració 1 
     Given la "Sala Estudi B1" ja té una reserva "Activa" el "2026-12-10" de "10:00-12:00"
     When l'estudiant amb NIU "1601709" intenta reservar la mateixa sala, data i franja
     Then el sistema rebutja la reserva i manté únicament la reserva original
+    
   Scenario: GS-04 Cancel·lació d'una reserva activa
     Given existeix una reserva activa amb ID 1 per a la "Sala Estudi B1"
     When l'estudiant prem "Cancel·lar" (POST /cancelar/1)
